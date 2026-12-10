@@ -2,16 +2,37 @@ use std::env;
 
 fn main() {
 
+    let w: usize = 250;
+    let h: usize = 250;
+
     let args: Vec<String> = env::args().collect();
+
+    match args.get(1).map(|s| s.as_str()) {
+        Some("-f") => open_file(args.get(2).map(|s| s.as_str())),
+        Some("-h") => { show_helper_text(); }
+        Some("-help") => { show_helper_text() }
+        Some("-g") => { generate_map(w, h) }
+        Some("-da") => { clear_out_folder() }
+        Some(other) => { println!("falsches argument: {}{}", other, ", Usage:"); show_helper_text()}
+        None => { generate_map(w, h); }
+    }
 
     dbg!(args);
 
-    let w: usize = 20;
-    let h: usize = 20;
+  
 
     generate_map(w, h);
-
 }
+
+fn clear_out_folder() {
+    std::fs::read_dir("C:\\dev\\map\\out\\");
+}
+
+fn show_helper_text(){
+    println!("Usage: \r\n -f <filename> for opening a file \r\n -g to generate a new file");
+}
+
+fn open_file(file_name: Option<&str>) {}
 
 fn generate_map(w: usize, h: usize) {
     let mut buf = vec![0u8; w * h];
