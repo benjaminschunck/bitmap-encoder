@@ -19,7 +19,7 @@ fn main() {
             show_helper_text()
         }
         None => {
-            generate_map(w, h);
+            show_helper_text();
         }
     }
 
@@ -64,6 +64,8 @@ fn open_file(file_name: Option<&str>) {
 
     let mut line_index = 0;
     
+    print!("\n");
+
     for i in 12..data.len() {
         let mut color = data[i];
 
@@ -73,9 +75,11 @@ fn open_file(file_name: Option<&str>) {
             color = 30;
         }
 
-        if line_index == data[4]{
-            // print!("\n");
-            print!("\n {}", line_index);
+        let w = u32::from_le_bytes(data[4..8].try_into().unwrap());
+
+        if line_index == w {
+            print!("\n");
+            // print!("\n {}", line_index);
             line_index = 0;
         }
 
@@ -83,6 +87,9 @@ fn open_file(file_name: Option<&str>) {
         print!("\x1b[{}m█\x1b[0m", color);
         // print!("{}", data[i]);
     }
+
+    print!("\n");
+
 }
 
 fn generate_map(w: usize, h: usize) {
