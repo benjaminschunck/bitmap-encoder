@@ -1,38 +1,89 @@
 use std::env;
 
 fn main() {
-
-    let w: usize = 250;
-    let h: usize = 250;
+    let w: usize = 20;
+    let h: usize = 20;
 
     let args: Vec<String> = env::args().collect();
 
     match args.get(1).map(|s| s.as_str()) {
         Some("-f") => open_file(args.get(2).map(|s| s.as_str())),
-        Some("-h") => { show_helper_text(); }
-        Some("-help") => { show_helper_text() }
-        Some("-g") => { generate_map(w, h) }
-        Some("-da") => { clear_out_folder() }
-        Some(other) => { println!("falsches argument: {}{}", other, ", Usage:"); show_helper_text()}
-        None => { generate_map(w, h); }
+        Some("-h") => {
+            show_helper_text();
+        }
+        Some("-help") => show_helper_text(),
+        Some("-g") => generate_map(w, h),
+        Some("-da") => clear_out_folder(),
+        Some(other) => {
+            println!("falsches argument: {}{}", other, ", Usage:");
+            show_helper_text()
+        }
+        None => {
+            generate_map(w, h);
+        }
     }
 
-    dbg!(args);
-
-  
-
-    generate_map(w, h);
+    // dbg!(args);
 }
 
 fn clear_out_folder() {
-    std::fs::read_dir("C:\\dev\\map\\out\\");
+    //std::fs::read_dir("C:\\dev\\map\\out\\");
 }
 
-fn show_helper_text(){
+fn show_helper_text() {
     println!("Usage: \r\n -f <filename> for opening a file \r\n -g to generate a new file");
 }
 
-fn open_file(file_name: Option<&str>) {}
+fn open_file(file_name: Option<&str>) {
+    let Some(name) = file_name else {
+        println!("Kein Dateiname angegeben");
+        return;
+    };
+
+    let file_path = format!("C:\\dev\\map\\out\\{}", name);
+    let data: Vec<u8> = std::fs::read(file_path).unwrap();
+
+    let magic_bytes = b"BENI";
+
+    let mut is_beni_file = true;
+
+    //read magic bytes
+    for i in 0..4 {
+        if !(data[i] == magic_bytes[i]) {
+            is_beni_file = false;
+        }
+    }
+
+    if is_beni_file == false {
+        println!("File is not BENI file");
+
+        return;
+    }
+
+    // print!("Data: {:?}", data);
+
+    let mut line_index = 0;
+    
+    for i in 12..data.len() {
+        let mut color = data[i];
+
+        if color == 1 {
+            color = 97;
+        } else {
+            color = 30;
+        }
+
+        if line_index == data[4]{
+            // print!("\n");
+            print!("\n {}", line_index);
+            line_index = 0;
+        }
+
+        line_index = line_index + 1;
+        print!("\x1b[{}m█\x1b[0m", color);
+        // print!("{}", data[i]);
+    }
+}
 
 fn generate_map(w: usize, h: usize) {
     let mut buf = vec![0u8; w * h];
