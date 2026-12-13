@@ -66,16 +66,10 @@ fn open_file(file_name: Option<&str>) {
     
     print!("\n");
 
-    for i in 12..data.len() {
-        let mut color = data[i];
-
-        if color == 1 {
-            color = 97;
-        } else {
-            color = 30;
-        }
-
         let w = u32::from_le_bytes(data[4..8].try_into().unwrap());
+        // let _h = u32::from_le_bytes(data[8..11].try_into().unwrap());
+
+    for i in (12..data.len()).step_by(3) {
 
         if line_index == w {
             print!("\n");
@@ -83,17 +77,19 @@ fn open_file(file_name: Option<&str>) {
             line_index = 0;
         }
 
+        let r = data[i] as u32;
+        let g = data[i + 1] as u32;
+        let b = data[i + 2] as u32;
+
         line_index = line_index + 1;
-        print!("\x1b[{}m█\x1b[0m", color);
+        print!("\x1b[38;2;{};{};{}m██\x1b[0m", r, g, b);
         // print!("{}", data[i]);
     }
-
-    print!("\n");
 
 }
 
 fn generate_map(w: usize, h: usize) {
-    let mut buf = vec![0u8; w * h];
+    let mut buf = vec![0u8; (w * h) * 3];
 
     buf = fill_bitmap_randomly(buf);
 
@@ -123,7 +119,7 @@ fn fill_bitmap_randomly(buf: Vec<u8>) -> Vec<u8> {
     let mut buf = buf;
 
     for i in 0..buf.len() {
-        buf[i] = rand::random_range(0..2);
+        buf[i] = rand::random_range(0..255);
         //print!("{:08b}", buf[i]);
     }
 
