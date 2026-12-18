@@ -40,8 +40,7 @@ fn open_file(file_name: Option<&str>) {
         return;
     };
 
-    let file_path = format!("C:\\dev\\map\\out\\{}", name);
-    let data: Vec<u8> = std::fs::read(file_path).unwrap();
+    let data: Vec<u8> = std::fs::read(name).unwrap();
 
     let magic_bytes = b"BENI";
 
@@ -63,14 +62,13 @@ fn open_file(file_name: Option<&str>) {
     // print!("Data: {:?}", data);
 
     let mut line_index = 0;
-    
+
     print!("\n");
 
-        let w = u32::from_le_bytes(data[4..8].try_into().unwrap());
-        // let _h = u32::from_le_bytes(data[8..11].try_into().unwrap());
+    let w = u32::from_le_bytes(data[4..8].try_into().unwrap());
+    // let _h = u32::from_le_bytes(data[8..11].try_into().unwrap());
 
     for i in (12..data.len()).step_by(3) {
-
         if line_index == w {
             println!("");
             // print!("\n {}", line_index);
@@ -86,6 +84,7 @@ fn open_file(file_name: Option<&str>) {
         // print!("{}", data[i]);
     }
 
+    print!("\n");
 }
 
 fn generate_map(w: usize, h: usize) {
@@ -110,7 +109,7 @@ fn generate_map(w: usize, h: usize) {
         .unwrap()
         .as_secs();
 
-    let outfile = format!("C:\\dev\\map\\out\\out_{}", now);
+    let outfile = format!("out_{}", now);
 
     std::fs::write(outfile, &out).unwrap();
 }
