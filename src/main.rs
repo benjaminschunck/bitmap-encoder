@@ -72,7 +72,7 @@ fn open_file(file_name: Option<&str>) {
     for i in (12..data.len()).step_by(3) {
 
         if line_index == w {
-            print!("\n");
+            println!("");
             // print!("\n {}", line_index);
             line_index = 0;
         }
