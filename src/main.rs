@@ -1,4 +1,5 @@
 use std::env;
+use std::path::Path;
 
 fn main() {
     let w: usize = 20;
@@ -109,7 +110,9 @@ fn generate_map(w: usize, h: usize) {
         .unwrap()
         .as_secs();
 
-    let outfile = format!("out_{}", now);
+    let outfile = Path::new("out").join(format!("{}.bni", now));
+
+    println!("wrote output file to {:?}", outfile);
 
     std::fs::write(outfile, &out).unwrap();
 }
